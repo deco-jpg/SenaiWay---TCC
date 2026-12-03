@@ -28,6 +28,39 @@ def fonte(tamanho: int) -> ImageFont.ImageFont:
     return ImageFont.load_default()
 
 
+def quebrar(texto: str, f: ImageFont.ImageFont, largura: int) -> list[str]:
+    """Quebra o texto em linhas que cabem na largura (nomes longos não podem ser cortados)."""
+    linhas, atual = [], ""
+    for palavra in texto.split():
+        teste = f"{atual} {palavra}".strip()
+        if atual and f.getlength(teste) > largura:
+            linhas.append(atual)
+            atual = palavra
+        else:
+            atual = teste
+    return [*linhas, atual]
+
+
+def montar_cartaz(qr: Image.Image, titulo: str, subtitulo: str) -> Image.Image:
+    margem = 40
+    util = qr.width - 2 * margem
+    f_tit, f_sub = fonte(48), fonte(32)
+    l_tit, l_sub = quebrar(titulo, f_tit, util), quebrar(subtitulo, f_sub, util)
+    alt = 20 + len(l_tit) * 58 + 12 + len(l_sub) * 40 + 30
+    cartaz = Image.new("RGB", (qr.width, qr.height + alt), "white")
+    cartaz.paste(qr, (0, 0))
+    d = ImageDraw.Draw(cartaz)
+    y = qr.height + 20
+    for linha in l_tit:
+        d.text((qr.width / 2, y), linha, fill="black", font=f_tit, anchor="mt")
+        y += 58
+    y += 12
+    for linha in l_sub:
+        d.text((qr.width / 2, y), linha, fill="black", font=f_sub, anchor="mt")
+        y += 40
+    return cartaz
+
+
 def main() -> None:
     cfg = get_settings()
     ap = argparse.ArgumentParser()
@@ -41,13 +74,7 @@ def main() -> None:
     for bloco in grafo.blocos():
         url = url_do_bloco(args.frontend, bloco.id)
         qr = Image.open(BytesIO(gerar_png(url, tamanho_modulo=20)))
-        cartaz = Image.new("RGB", (qr.width, qr.height + 160), "white")
-        cartaz.paste(qr, (0, 0))
-        d = ImageDraw.Draw(cartaz)
-        d.text((qr.width / 2, qr.height + 20), f"Você está no {bloco.nome}", fill="black",
-               font=fonte(48), anchor="mt")
-        d.text((qr.width / 2, qr.height + 90), "Escaneie para traçar sua rota", fill="black",
-               font=fonte(32), anchor="mt")
+        cartaz = montar_cartaz(qr, f"Você está no {bloco.nome}", "Escaneie para traçar sua rota")
         arq = saida / f"qrcode-bloco-{bloco.id}.png"
         cartaz.save(arq)
         print(f"{arq.name}  ->  {url}")
