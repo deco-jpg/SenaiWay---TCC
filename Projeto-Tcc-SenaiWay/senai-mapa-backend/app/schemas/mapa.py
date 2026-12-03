@@ -38,6 +38,15 @@ class Conexao(BaseModel):
         gt=0,
         description="Se vazio, é calculada pela distância em pixels x metros_por_pixel",
     )
+    penalidade_m: float = Field(
+        default=0,
+        ge=0,
+        description=(
+            "Metros 'de castigo' somados só na ESCOLHA do caminho (a distância e o tempo mostrados "
+            "continuam reais). Serve para um trecho existir (ex.: dá para ir ao estacionamento) "
+            "sem virar atalho de quem está só de passagem."
+        ),
+    )
     acessivel: bool = Field(default=True, description="False se tem escada ou degrau")
     bidirecional: bool = True
 

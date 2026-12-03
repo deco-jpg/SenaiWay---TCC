@@ -76,8 +76,12 @@
 
     <!-- PAINEL: escolha do destino e resultado da rota -->
     <section class="painel" id="painel" aria-live="polite">
-      <div class="alca" id="alca-painel" role="button" tabindex="0" aria-label="Arrastar para recolher ou expandir o painel"
-        aria-expanded="true"></div>
+      <!-- cabeça do painel: é por aqui que se arrasta (alça + resumo que só aparece com o painel recolhido) -->
+      <div class="cabeca-painel" id="cabeca-painel">
+        <div class="alca" id="alca-painel" role="button" tabindex="0" aria-label="Arrastar para recolher ou expandir o painel"
+          aria-expanded="true"></div>
+        <p class="resumo-mini" id="resumo-mini"></p>
+      </div>
 
       <div id="tela-escolha">
         <h1>Para onde você vai?</h1>

@@ -446,7 +446,8 @@
   {
    "de": "REC",
    "para": "W1",
-   "distancia_m": 41.62
+   "distancia_m": 41.62,
+   "penalidade_m": 18
   },
   {
    "de": "W1",

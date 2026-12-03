@@ -10,6 +10,7 @@ O app não "enxerga" a foto. Ele só conhece **pontos** e **conexões**. A foto 
 - **Conexão**: trecho que dá para andar em linha reta entre dois pontos. Se o caminho real faz curva, quebre em dois trechos com uma `passagem` no meio.
 - **`acessivel: false`**: o trecho tem escada ou degrau. A rota acessível evita. Já marcado: entrada do Bloco I. Se um bloco só tem acesso por escada, a rota acessível até ele dá 422 e o front avisa o usuário.
 - **`bidirecional: false`**: só dá para passar em um sentido (catraca, porta de saída).
+- **`penalidade_m`** (opcional, padrão 0): metros "de castigo" somados só na *escolha* do caminho; a distância e o tempo mostrados continuam reais. Use quando um trecho precisa existir (dá para ir ao estacionamento) mas não pode virar atalho de quem está de passagem. Hoje: `REC–W1` tem 18 m, por isso Recepção → J, K, M e N seguem a via principal e não cortam o estacionamento. Valor alto demais muda outras rotas: teste com `pytest` e confira o estacionamento.
 
 Regra de ouro: **se a linha reta entre dois pontos atravessa um prédio, muro ou canteiro, está faltando uma passagem.**
 

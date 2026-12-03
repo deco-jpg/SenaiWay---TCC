@@ -61,12 +61,21 @@ class Grafo:
         self.mapa = mapa
         self.pontos: dict[str, Ponto] = {p.id: p for p in mapa.pontos}
         self._adj: dict[str, list[Vizinho]] = {pid: [] for pid in self.pontos}
+        self._penalidade: dict[tuple[str, str], float] = {}
 
         for c in mapa.conexoes:
             dist = c.distancia_m if c.distancia_m is not None else self._distancia_px(c.de, c.para)
             self._adj[c.de].append((c.para, dist, c.acessivel))
             if c.bidirecional:
                 self._adj[c.para].append((c.de, dist, c.acessivel))
+            if c.penalidade_m:
+                self._penalidade[(c.de, c.para)] = c.penalidade_m
+                if c.bidirecional:
+                    self._penalidade[(c.para, c.de)] = c.penalidade_m
+
+    def penalidade(self, a: str, b: str) -> float:
+        """Metros de castigo do trecho a -> b (0 na maioria): só influencia a escolha do caminho."""
+        return self._penalidade.get((a, b), 0.0)
 
     def _distancia_px(self, a: str, b: str) -> float:
         """Distância em linha reta entre dois pontos, já convertida para metros."""

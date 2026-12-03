@@ -98,3 +98,23 @@ def test_detecta_conexao_para_si_mesmo():
 def test_detecta_ponto_fora_da_imagem():
     erros = validar_mapa(_mapa([("A", 150, 0)], [], largura=100))
     assert len(erros) == 1
+
+
+def test_penalidade_muda_o_caminho_mas_nao_a_distancia_mostrada():
+    """O castigo de um trecho só entra na escolha: a distância devolvida é sempre a real."""
+    from app.schemas.mapa import Conexao, Imagem, Mapa, Ponto
+    from app.services.roteamento import menor_caminho
+
+    pontos = [Ponto(id=i, tipo="passagem", nome=i, x=x, y=y) for i, x, y in
+              [("A", 0, 0), ("B", 100, 0), ("C", 50, 60)]]
+    img = Imagem(arquivo="x.webp", largura=200, altura=100, metros_por_pixel=1.0)
+    direto = Conexao(de="A", para="B", distancia_m=100)
+    volta = [Conexao(de="A", para="C", distancia_m=70), Conexao(de="C", para="B", distancia_m=70)]
+
+    sem = Grafo(Mapa(imagem=img, pontos=pontos, conexoes=[direto, *volta]))
+    assert menor_caminho(sem, "A", "B") == (["A", "B"], 100)
+
+    com = Grafo(Mapa(imagem=img, pontos=pontos, conexoes=[direto.model_copy(update={"penalidade_m": 50}), *volta]))
+    caminho, dist = menor_caminho(com, "A", "B")
+    assert caminho == ["A", "C", "B"] and dist == 140  # 140 m reais (não 190)
+    assert menor_caminho(com, "B", "A")[0] == ["B", "C", "A"]  # vale nos dois sentidos

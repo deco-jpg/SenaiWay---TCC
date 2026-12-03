@@ -188,10 +188,19 @@ function enquadrarRota({ animar = true } = {}) {
 // ------------------------------------------------------- painel deslizante
 
 const painel = $("painel");
+const cabecaPainel = $("cabeca-painel");
 const alcaPainel = $("alca-painel");
 
-let inicioToqueY = 0;
-let arrastandoPainel = false;
+const ehDesktop = () => matchMedia("(min-width: 900px)").matches;
+const estaRecolhido = () => painel.classList.contains("recolhido");
+
+/** Altura (px) da faixa que sobra com o painel recolhido: cabeça = alça + resumo de uma linha. */
+let alturaFaixa = 76;
+function medirFaixa() {
+  if (!estaRecolhido()) return;
+  alturaFaixa = Math.ceil(parseFloat(getComputedStyle(painel).paddingTop) + cabecaPainel.offsetHeight);
+  painel.style.setProperty("--peek", `${alturaFaixa}px`);
+}
 
 /**
  * Mede o painel agora e de novo no quadro seguinte: ao trocar de tela o conteúdo ainda está
@@ -206,20 +215,16 @@ function atualizarAlturaPainel() {
 }
 
 function medirAlturaPainel() {
-  const altura = painel.classList.contains("recolhido")
-    ? Math.min(48, painel.offsetHeight)
-    : painel.offsetHeight;
-
-  document.documentElement.style.setProperty(
-    "--altura-painel",
-    `${altura}px`
-  );
+  medirFaixa();
+  const altura = estaRecolhido() ? Math.min(alturaFaixa, painel.offsetHeight) : painel.offsetHeight;
+  document.documentElement.style.setProperty("--altura-painel", `${altura}px`);
 }
 
 function recolherPainel() {
-  if (matchMedia("(min-width: 900px)").matches) return;
+  if (ehDesktop()) return;
 
   painel.classList.add("recolhido");
+  painel.scrollTop = 0; // a faixa mostra sempre o topo (alça + resumo), nunca um pedaço rolado
   alcaPainel.setAttribute("aria-expanded", "false");
   alcaPainel.setAttribute("aria-label", "Expandir painel da rota");
 
@@ -234,44 +239,57 @@ function expandirPainel() {
   atualizarAlturaPainel();
 }
 
-alcaPainel.addEventListener("pointerdown", (e) => {
-  if (matchMedia("(min-width: 900px)").matches) return;
-  if ($("tela-rota").hidden) return;
+/**
+ * Arrastar a cabeça do painel: ele acompanha o dedo e, ao soltar, vai para o lado mais próximo
+ * (ou para onde a "chicotada" apontar). Um toque simples, sem arrastar, alterna entre aberto e recolhido.
+ */
+let arrasto = null; // { y0, t0, recolhido, moveu, pos }
 
-  inicioToqueY = e.clientY;
-  arrastandoPainel = true;
-
-  alcaPainel.setPointerCapture(e.pointerId);
+cabecaPainel.addEventListener("pointerdown", (e) => {
+  if (ehDesktop() || $("tela-rota").hidden || e.button > 0) return;
+  arrasto = { y0: e.clientY, t0: performance.now(), recolhido: estaRecolhido(), moveu: false, pos: 0 };
+  cabecaPainel.setPointerCapture(e.pointerId);
 });
 
-alcaPainel.addEventListener("pointerup", (e) => {
-  if (!arrastandoPainel) return;
+cabecaPainel.addEventListener("pointermove", (e) => {
+  if (!arrasto) return;
+  const dy = e.clientY - arrasto.y0;
+  if (!arrasto.moveu && Math.abs(dy) < 6) return; // ainda é um toque
+  arrasto.moveu = true;
+  const maximo = Math.max(0, painel.offsetHeight - alturaFaixa); // quanto o painel pode descer
+  arrasto.pos = Math.min(maximo, Math.max(0, (arrasto.recolhido ? maximo : 0) + dy));
+  painel.style.transition = "none";
+  painel.style.transform = `translateY(${arrasto.pos}px)`;
+});
 
-  const deslocamento = e.clientY - inicioToqueY;
-  arrastandoPainel = false;
+function soltarPainel(e, cancelado) {
+  if (!arrasto) return;
+  const a = arrasto;
+  arrasto = null;
+  painel.style.transition = ""; // volta a animar o encaixe
+  painel.style.transform = "";
+  if (cancelado) return;
 
-  if (deslocamento > 25) {
-    recolherPainel();
-  } else if (deslocamento < -25) {
-    expandirPainel();
+  if (!a.moveu) {            // toque: alterna
+    (a.recolhido ? expandirPainel : recolherPainel)();
+    return;
   }
-});
+  const dy = e.clientY - a.y0;
+  const velocidade = dy / Math.max(1, performance.now() - a.t0); // px/ms; > 0 = descendo
+  const meio = Math.max(0, painel.offsetHeight - alturaFaixa) / 2;
+  const desceu = Math.abs(velocidade) > 0.4 ? velocidade > 0 : a.pos > meio;
+  (desceu ? recolherPainel : expandirPainel)();
+}
 
-alcaPainel.addEventListener("pointercancel", () => {
-  arrastandoPainel = false;
-});
+cabecaPainel.addEventListener("pointerup", (e) => soltarPainel(e, false));
+cabecaPainel.addEventListener("pointercancel", (e) => soltarPainel(e, true));
 
 alcaPainel.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" && e.key !== " ") return;
   if ($("tela-rota").hidden) return;
 
   e.preventDefault();
-
-  if (painel.classList.contains("recolhido")) {
-    expandirPainel();
-  } else {
-    recolherPainel();
-  }
+  (estaRecolhido() ? expandirPainel : recolherPainel)();
 });
 
 function mostrarTelaRota() {
@@ -282,6 +300,8 @@ function mostrarTelaRota() {
   $("btn-rota").hidden = false;
   $("rota-destino").textContent = acharDestino(r.destino).nome;
   $("rota-tempo").textContent = Math.max(1, Math.round(r.tempo_estimado_min));
+  $("resumo-mini").textContent =
+    `${acharDestino(r.destino).nome} · ${Math.max(1, Math.round(r.tempo_estimado_min))} min · ${Math.round(r.distancia_m)} m`;
   $("rota-dist").textContent = Math.round(r.distancia_m);
   $("selo-acessivel").hidden = !$("acessivel").checked;
   // rota normal que passa por escada (campo "acessivel" vem da API)
@@ -392,9 +412,9 @@ function folgas() {
   const desktop = matchMedia("(min-width: 900px)").matches;
   return {
     topo: $("topo").offsetHeight + 16,
-    // painel recolhido: só a alça (48 px) cobre o mapa
+    // painel recolhido: só a cabeça (alça + resumo) cobre o mapa
     base: desktop ? 0
-      : painel.classList.contains("recolhido") ? Math.min(48, painel.offsetHeight)
+      : painel.classList.contains("recolhido") ? Math.min(alturaFaixa, painel.offsetHeight)
       : painel.offsetHeight,
   };
 }

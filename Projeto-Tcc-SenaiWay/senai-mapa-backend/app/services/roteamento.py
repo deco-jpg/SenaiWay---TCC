@@ -27,7 +27,8 @@ def menor_caminho(
     if origem == destino:
         return [origem], 0.0
 
-    dist: dict[str, float] = {origem: 0.0}
+    dist: dict[str, float] = {origem: 0.0}   # custo = metros + penalidades (decide o caminho)
+    real: dict[str, float] = {origem: 0.0}   # metros de verdade (é o que se mostra)
     anterior: dict[str, str] = {}
     fila: list[tuple[float, str]] = [(0.0, origem)]
 
@@ -38,9 +39,10 @@ def menor_caminho(
         if d > dist.get(atual, math.inf):
             continue  # entrada velha na fila
         for viz, peso, _ in grafo.vizinhos(atual, somente_acessivel):
-            nova = d + peso
+            nova = d + peso + grafo.penalidade(atual, viz)
             if nova < dist.get(viz, math.inf):
                 dist[viz] = nova
+                real[viz] = real[atual] + peso
                 anterior[viz] = atual
                 heapq.heappush(fila, (nova, viz))
 
@@ -51,7 +53,7 @@ def menor_caminho(
     while caminho[-1] != origem:
         caminho.append(anterior[caminho[-1]])
     caminho.reverse()
-    return caminho, dist[destino]
+    return caminho, real[destino]
 
 
 def gerar_passos(grafo: Grafo, caminho: list[str]) -> list[str]:
