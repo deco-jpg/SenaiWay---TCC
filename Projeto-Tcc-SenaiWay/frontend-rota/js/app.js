@@ -220,8 +220,17 @@ function medirAlturaPainel() {
   document.documentElement.style.setProperty("--altura-painel", `${altura}px`);
 }
 
+/** Texto da faixa recolhida: o destino/tempo da rota ou, na tela de escolha, a pergunta. */
+function atualizarResumoMini() {
+  const r = estado.rota;
+  $("resumo-mini").textContent = r
+    ? `${acharDestino(r.destino).nome} · ${Math.max(1, Math.round(r.tempo_estimado_min))} min · ${Math.round(r.distancia_m)} m`
+    : "Para onde você vai?";
+}
+
 function recolherPainel() {
   if (ehDesktop()) return;
+  atualizarResumoMini();
 
   painel.classList.add("recolhido");
   painel.scrollTop = 0; // a faixa mostra sempre o topo (alça + resumo), nunca um pedaço rolado
@@ -246,7 +255,7 @@ function expandirPainel() {
 let arrasto = null; // { y0, t0, recolhido, moveu, pos }
 
 cabecaPainel.addEventListener("pointerdown", (e) => {
-  if (ehDesktop() || $("tela-rota").hidden || e.button > 0) return;
+  if (ehDesktop() || e.button > 0) return;
   arrasto = { y0: e.clientY, t0: performance.now(), recolhido: estaRecolhido(), moveu: false, pos: 0 };
   cabecaPainel.setPointerCapture(e.pointerId);
 });
@@ -286,8 +295,6 @@ cabecaPainel.addEventListener("pointercancel", (e) => soltarPainel(e, true));
 
 alcaPainel.addEventListener("keydown", (e) => {
   if (e.key !== "Enter" && e.key !== " ") return;
-  if ($("tela-rota").hidden) return;
-
   e.preventDefault();
   (estaRecolhido() ? expandirPainel : recolherPainel)();
 });
@@ -300,8 +307,7 @@ function mostrarTelaRota() {
   $("btn-rota").hidden = false;
   $("rota-destino").textContent = acharDestino(r.destino).nome;
   $("rota-tempo").textContent = Math.max(1, Math.round(r.tempo_estimado_min));
-  $("resumo-mini").textContent =
-    `${acharDestino(r.destino).nome} · ${Math.max(1, Math.round(r.tempo_estimado_min))} min · ${Math.round(r.distancia_m)} m`;
+  atualizarResumoMini();
   $("rota-dist").textContent = Math.round(r.distancia_m);
   $("selo-acessivel").hidden = !$("acessivel").checked;
   // rota normal que passa por escada (campo "acessivel" vem da API)
