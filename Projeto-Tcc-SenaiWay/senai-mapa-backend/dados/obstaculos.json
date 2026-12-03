@@ -1,0 +1,32 @@
+[
+ {
+  "id": "71923b60",
+  "de": "V5",
+  "para": "V6",
+  "x": 766.0,
+  "y": 1566.5,
+  "descricao": "",
+  "criado_em": "2026-12-03T02:34:54+00:00",
+  "atualizado_em": "2026-12-03T02:35:07+00:00",
+  "confirmacoes": 0,
+  "negativas": 2,
+  "ativo": false,
+  "removido_em": "2026-12-03T02:35:07+00:00",
+  "tipo": "aglomeracao"
+ },
+ {
+  "id": "f61fc3b5",
+  "de": "V7",
+  "para": "D",
+  "x": 1055.0,
+  "y": 1554.5,
+  "descricao": "Não sei",
+  "criado_em": "2026-12-03T03:07:16+00:00",
+  "atualizado_em": "2026-12-03T03:07:26+00:00",
+  "confirmacoes": 0,
+  "negativas": 2,
+  "ativo": false,
+  "removido_em": "2026-12-03T03:07:26+00:00",
+  "tipo": "outro"
+ }
+]

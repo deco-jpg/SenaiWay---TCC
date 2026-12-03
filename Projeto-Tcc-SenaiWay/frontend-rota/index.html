@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4f9c">
+  <title>Rotas do Campus - SENAI</title>
+  <!-- aplica o tema salvo antes de desenhar a página (evita piscar claro -> escuro) -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("rotas-campus-tema");
+        if (t !== "claro" && t !== "escuro") {
+          t = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+        }
+        document.documentElement.dataset.tema = t;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <main class="app">
+
+    <!-- MAPA: o SVG recebe a ortofoto e a rota (ver js/mapa.js) -->
+    <div class="area-mapa">
+      <svg id="mapa" role="img" aria-label="Mapa do campus"></svg>
+
+      <header class="topo" id="topo">
+        <button class="cartao-origem" id="btn-origem" type="button" aria-haspopup="dialog">
+          <span class="marca-origem" aria-hidden="true"></span>
+          <span class="textos">
+            <small>Você está em</small>
+            <strong id="nome-origem">Escolha onde você está</strong>
+          </span>
+          <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>
+        </button>
+
+        <div class="acoes-topo">
+          <button id="btn-ajuda" class="btn-icone" type="button" title="Ajuda" aria-label="Ajuda" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8"/><path d="M12 17h.01"/></svg>
+          </button>
+          <button id="btn-tema" class="btn-icone" type="button" title="Usar tema escuro" aria-label="Usar tema escuro">
+            <svg class="icone-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+            <svg class="icone-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="controles" aria-label="Controles do mapa">
+        <button id="btn-camadas" type="button" title="Tipo de mapa" aria-label="Tipo de mapa" aria-haspopup="true" aria-expanded="false" aria-controls="menu-camadas">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></svg>
+        </button>
+        <div id="menu-camadas" class="menu-camadas" role="radiogroup" aria-label="Tipo de mapa" hidden>
+          <p class="menu-camadas-titulo">Tipo de mapa</p>
+          <div class="menu-camadas-opcoes">
+            <button type="button" role="radio" aria-checked="true" data-camada="satelite">
+              <span class="miniatura miniatura-satelite"></span><span class="rotulo">Satélite</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-camada="mapa">
+              <span class="miniatura miniatura-mapa"></span><span class="rotulo">Mapa</span>
+            </button>
+          </div>
+        </div>
+        <button id="btn-legenda" type="button" title="Legenda" aria-label="Legenda" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg>
+        </button>
+        <button id="btn-rota" type="button" title="Centralizar rota" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7"/></svg>
+        </button>
+        <button id="btn-tudo" type="button" title="Ver o campus inteiro">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAINEL: escolha do destino e resultado da rota -->
+    <section class="painel" id="painel" aria-live="polite">
+      <div class="alca" id="alca-painel" role="button" tabindex="0" aria-label="Arrastar para recolher ou expandir o painel"
+        aria-expanded="true"></div>
+
+      <div id="tela-escolha">
+        <h1>Para onde você vai?</h1>
+        <div class="busca">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+          <input id="busca" type="search" placeholder="Buscar bloco ou local" autocomplete="off">
+        </div>
+        <label class="chave">
+          <input type="checkbox" id="acessivel">
+          <span class="trilho" aria-hidden="true"></span>
+          Rota acessível (evitar escadas)
+        </label>
+        <div id="lista-destinos" class="lista"></div>
+        <p class="dica">Dica: você também pode tocar num bloco no mapa.</p>
+      </div>
+
+      <div id="tela-rota" hidden>
+        <div class="resumo">
+          <div>
+            <small>Indo para</small>
+            <h2 id="rota-destino"></h2>
+          </div>
+          <button id="btn-trocar" type="button" class="secundario">Trocar</button>
+        </div>
+        <div class="metricas">
+          <div><strong id="rota-tempo">-</strong><small>min a pé</small></div>
+          <div><strong id="rota-dist">-</strong><small>metros</small></div>
+          <div id="selo-acessivel" hidden><strong>♿</strong><small>acessível</small></div>
+        </div>
+        <p id="aviso-escadas" class="aviso" hidden>⚠️ Esta rota inclui escadas. Para evitá-las, ative “Rota acessível” ao escolher o destino.</p>
+        <ul id="obstaculos-rota" class="obstaculos-rota" aria-label="Obstáculos reportados nesta rota" hidden></ul>
+        <div class="acoes-rota">
+          <button id="btn-compartilhar" type="button" class="primario largo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
+            Compartilhar rota
+          </button>
+        </div>
+        <p class="dica-reporte">Viu algum problema no caminho? Toque na rota, no mapa, para avisar.</p>
+        <ol id="passos" class="passos"></ol>
+      </div>
+
+      <div id="carregando" class="carregando" hidden>Calculando rota…</div>
+      <p id="erro" class="erro" role="alert" hidden></p>
+    </section>
+
+    <!-- dica passageira: a rota é clicável -->
+    <p id="dica-rota" class="dica-rota" hidden>Toque na rota para reportar um problema</p>
+
+    <!-- aviso rápido (ex.: "Obrigado!") -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Escolha manual da origem (quando não veio QR code ou para trocar) -->
+    <dialog id="dlg-origem" aria-labelledby="titulo-origem">
+      <form method="dialog" class="dlg-topo">
+        <h2 id="titulo-origem">Onde você está?</h2>
+        <button value="fechar" class="fechar" aria-label="Fechar">×</button>
+      </form>
+      <div id="lista-origens" class="lista"></div>
+    </dialog>
+
+    <!-- SEM ROTA ACESSÍVEL: janela no meio da tela, com ênfase -->
+    <dialog id="dlg-sem-acessivel" class="dlg-alerta" aria-labelledby="titulo-sem-acessivel" aria-describedby="texto-sem-acessivel">
+      <div class="alerta-icone" aria-hidden="true">♿</div>
+      <h2 id="titulo-sem-acessivel">Sem rota acessível</h2>
+      <p id="texto-sem-acessivel"></p>
+      <p>Você pode ver a rota que passa por escadas ou voltar e escolher outro destino.</p>
+      <div class="alerta-acoes">
+        <button id="btn-ver-escadas" type="button" class="primario largo">Ver rota com escadas</button>
+        <button id="btn-fechar-sem-acessivel" type="button" class="secundario largo">Voltar</button>
+      </div>
+    </dialog>
+
+    <!-- OBSTÁCULO: pergunta "ainda existe?" -->
+    <dialog id="dlg-confirmar-obstaculo" class="dlg-alerta" aria-labelledby="titulo-confirmar" aria-describedby="texto-confirmar">
+      <div class="alerta-icone" aria-hidden="true">⚠️</div>
+      <h2 id="titulo-confirmar">Esse obstáculo ainda existe?</h2>
+      <p id="texto-confirmar" class="obstaculo-texto"></p>
+      <p id="meta-confirmar"></p>
+      <div class="alerta-acoes">
+        <button id="btn-obs-sim" type="button" class="primario largo">Sim, ainda existe</button>
+        <button id="btn-obs-nao" type="button" class="secundario largo">Não existe mais</button>
+        <button id="btn-obs-pular" type="button" class="link-discreto">Agora não</button>
+      </div>
+    </dialog>
+
+    <!-- OBSTÁCULO: reportar (abre ao tocar num trecho da rota no mapa) -->
+    <dialog id="dlg-obstaculo" aria-labelledby="titulo-obstaculo">
+      <form method="dialog" class="dlg-topo">
+        <h2 id="titulo-obstaculo">Reportar problema neste trecho</h2>
+        <button value="fechar" class="fechar" aria-label="Fechar">×</button>
+      </form>
+      <p id="obstaculo-trecho" class="trecho-chip"></p>
+      <fieldset class="tipos">
+        <legend>O que está acontecendo?</legend>
+        <div id="tipos-grade" class="tipos-grade"></div>
+      </fieldset>
+      <label class="campo">
+        <span id="obstaculo-rotulo-detalhes">Detalhes (opcional)</span>
+        <textarea id="obstaculo-descricao" rows="2" maxlength="200" placeholder="Ex.: poça grande perto da escada"></textarea>
+      </label>
+      <p id="obstaculo-contador" class="dica contador">0/200</p>
+      <p id="obstaculo-erro" class="erro" role="alert" hidden></p>
+      <div class="acoes-dlg acoes-reporte">
+        <button id="btn-cancelar-obstaculo" type="button" class="secundario">Cancelar</button>
+        <button id="btn-enviar-obstaculo" type="button" class="primario">Enviar aviso</button>
+      </div>
+    </dialog>
+
+    <!-- LEGENDA -->
+    <dialog id="dlg-legenda" aria-labelledby="titulo-legenda">
+      <form method="dialog" class="dlg-topo">
+        <h2 id="titulo-legenda">Legenda</h2>
+        <button value="fechar" class="fechar" aria-label="Fechar">×</button>
+      </form>
+      <h3 class="legenda-sec">Símbolos do mapa</h3>
+      <ul class="legenda-simbolos">
+        <li><span class="sim"><span class="sim-bloco">A</span></span> Bloco (toque para escolher como destino)</li>
+        <li><span class="sim"><span class="sim-local"></span></span> Local (biblioteca, cantina, recepção…)</li>
+        <li><span class="sim"><span class="sim-origem"></span></span> Você está aqui</li>
+        <li><span class="sim"><span class="sim-destino"></span></span> Destino da rota</li>
+        <li><span class="sim"><span class="sim-rota"></span></span> Caminho da rota</li>
+        <li><span class="sim"><span class="sim-obstaculo">!</span></span> Obstáculo reportado (toque para ver)</li>
+      </ul>
+      <h3 class="legenda-sec">Blocos</h3>
+      <ul id="legenda-blocos" class="legenda-lista"></ul>
+      <h3 class="legenda-sec">Outros locais</h3>
+      <ul id="legenda-locais" class="legenda-lista"></ul>
+    </dialog>
+
+    <!-- AJUDA -->
+    <dialog id="dlg-ajuda" aria-labelledby="titulo-ajuda">
+      <form method="dialog" class="dlg-topo">
+        <h2 id="titulo-ajuda">Como usar o mapa</h2>
+        <button value="fechar" class="fechar" aria-label="Fechar">×</button>
+      </form>
+
+      <ol class="ajuda-lista">
+        <li>
+          <strong>Escaneie o QR code do bloco onde você está</strong>
+          <p>Há QR codes colados nos blocos do campus. Abra a câmera do celular, aponte para o QR code e toque no link que aparecer. O mapa abre já sabendo onde você está (“Você está em Bloco A”).</p>
+          <p class="ajuda-dica">Sem QR code por perto, ou ele não abriu? Toque no cartão <b>“Você está em”</b>, no topo, e escolha o local manualmente.</p>
+        </li>
+        <li>
+          <strong>Escolha para onde vai</strong>
+          <p>Use a busca, toque num bloco ou local da lista, ou toque direto num bloco no mapa.</p>
+        </li>
+        <li>
+          <strong>Siga a rota</strong>
+          <p>A linha azul mostra o caminho e a bolinha percorre o trajeto. No painel de baixo você vê o tempo a pé, a distância e os passos. Toque em <b>Trocar</b> para escolher outro destino.</p>
+        </li>
+        <li>
+          <strong>Rota acessível</strong>
+          <p>Ative <b>“Rota acessível (evitar escadas)”</b> para um caminho sem escadas. Se o destino só tiver acesso por escada (como o Bloco I), uma janela avisa e você decide se quer ver a rota com escadas.</p>
+        </li>
+        <li>
+          <strong>Mexa no mapa</strong>
+          <p>Arraste com um dedo e use a pinça para aproximar ou afastar. No computador, arraste com o mouse e use a roda para dar zoom. O botão de cantos mostra o campus inteiro, e o de alvo centraliza a rota.</p>
+        </li>
+        <li>
+          <strong>Avise sobre obstáculos</strong>
+          <p>Encontrou algo no caminho? Com a rota aberta, <b>toque na parte da rota</b> onde está o problema, escolha o que está acontecendo (obra, passagem bloqueada, piso molhado…) e envie. O aviso aparece no mapa como um <b>!</b> laranja. Quando alguém abrir uma rota com um aviso, o app pergunta se ele ainda existe, e ele sai do mapa quando duas pessoas dizem que não existe mais.</p>
+        </li>
+        <li>
+          <strong>Satélite ou mapa</strong>
+          <p>O botão de camadas, ao lado do mapa, troca entre a foto de satélite e um desenho simples do campus, só com prédios e áreas verdes. Os dois funcionam no tema claro e no escuro, e o app lembra a sua escolha.</p>
+        </li>
+        <li>
+          <strong>Veja a legenda</strong>
+          <p>O botão de lista, ao lado do mapa, mostra o significado dos símbolos e o nome de cada bloco. Toque num bloco da lista para ver onde ele fica.</p>
+        </li>
+        <li>
+          <strong>Compartilhe a rota</strong>
+          <p>Com a rota aberta, toque em <b>Compartilhar rota</b> para enviar o link por WhatsApp ou outro app. Quem abrir o link vê a mesma rota.</p>
+        </li>
+        <li>
+          <strong>Tema claro ou escuro</strong>
+          <p>O botão de lua/sol, no topo, troca o tema. O app lembra a sua escolha.</p>
+        </li>
+      </ol>
+
+      <form method="dialog"><button class="primario largo" value="ok">Entendi</button></form>
+    </dialog>
+
+    <!-- COMPARTILHAR (quando o celular/navegador não abre a folha de compartilhamento) -->
+    <dialog id="dlg-compartilhar" aria-labelledby="titulo-compartilhar">
+      <form method="dialog" class="dlg-topo">
+        <h2 id="titulo-compartilhar">Compartilhar rota</h2>
+        <button value="fechar" class="fechar" aria-label="Fechar">×</button>
+      </form>
+      <p id="compartilhar-resumo" class="dica"></p>
+      <input id="link-rota" class="campo-link" type="text" readonly aria-label="Link da rota">
+      <div class="acoes-dlg">
+        <button id="btn-copiar" type="button" class="primario">Copiar link</button>
+        <a id="btn-whatsapp" class="secundario botao-link" target="_blank" rel="noopener">WhatsApp</a>
+      </div>
+      <p id="aviso-copia" class="dica" role="status"></p>
+      <p id="aviso-local" class="aviso" hidden>Este link usa um endereço local e só abre neste computador ou na mesma rede Wi-Fi. Para outras pessoas abrirem, o sistema precisa estar publicado na internet.</p>
+    </dialog>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

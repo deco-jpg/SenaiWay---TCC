@@ -1,0 +1,552 @@
+{
+ "_leia_me": "MAPA PARCIAL DE DEMONSTRAÇÃO. Coordenadas aproximadas sobre a ortofoto_reduzida.webp (1782x3586, vertical). Faltam os locais da faixa 9-15, Gráfica, Solda, Estacionamento exclusivo e a conferência em campo. Ver docs/mapeamento.md. Foto retificada (esticada de quadrilátero para retângulo): coordenadas transformadas pela mesma homografia; distancia_m de cada conexão preserva a medida original. Escadas já marcadas (acessivel=false): entrada do Bloco I (PI-I). Demais escadas ainda a conferir em campo. Nomes dos blocos conforme a legenda oficial do campus. Ainda sem ponto no mapa: M1, M2, ACI (Arena de Combate a Incêndio) e GR (Gráfica). Bloco E (Lab. Maker, CAA, NEP, Sala de Atendimento e Secretaria): posição marcada à mão sobre a foto; ligação estimada à Via principal (V3), conferir a porta real em campo.",
+ "imagem": {
+  "arquivo": "ortofoto_reduzida.webp",
+  "largura": 1782,
+  "altura": 3586,
+  "metros_por_pixel": 0.0793
+ },
+ "pontos": [
+  {
+   "id": "REC",
+   "tipo": "local",
+   "nome": "Recepção",
+   "x": 196,
+   "y": 1537,
+   "descricao": "Entrada principal"
+  },
+  {
+   "id": "A",
+   "tipo": "bloco",
+   "nome": "Bloco A (Salas de Aula)",
+   "x": 199,
+   "y": 1347
+  },
+  {
+   "id": "BIB",
+   "tipo": "local",
+   "nome": "Biblioteca",
+   "x": 365,
+   "y": 1089
+  },
+  {
+   "id": "AUD",
+   "tipo": "local",
+   "nome": "Auditório",
+   "x": 662,
+   "y": 1133
+  },
+  {
+   "id": "C",
+   "tipo": "bloco",
+   "nome": "Bloco C (Auditório e Laboratórios)",
+   "x": 913,
+   "y": 1092,
+   "descricao": "Auditório, NDI, salas de aula e laboratórios"
+  },
+  {
+   "id": "D",
+   "tipo": "bloco",
+   "nome": "Bloco D (Automação Industrial)",
+   "x": 1101,
+   "y": 1528
+  },
+  {
+   "id": "E",
+   "tipo": "bloco",
+   "nome": "Bloco E (Administrativo e Lab. Maker)",
+   "x": 383,
+   "y": 1609,
+   "descricao": "Lab. Maker, CAA, NEP, Sala de Atendimento e Secretaria"
+  },
+  {
+   "id": "CANT",
+   "tipo": "local",
+   "nome": "Cantina",
+   "x": 479,
+   "y": 1704
+  },
+  {
+   "id": "F",
+   "tipo": "bloco",
+   "nome": "Bloco F (Automotiva)",
+   "x": 646,
+   "y": 1574
+  },
+  {
+   "id": "G",
+   "tipo": "bloco",
+   "nome": "Bloco G (Eletrotécnica e Informática)",
+   "x": 808,
+   "y": 1794,
+   "descricao": "Eletrotécnica e laboratórios de informática"
+  },
+  {
+   "id": "H",
+   "tipo": "bloco",
+   "nome": "Bloco H (Eletrotécnica)",
+   "x": 1294,
+   "y": 1667
+  },
+  {
+   "id": "ALMOX",
+   "tipo": "local",
+   "nome": "Almoxarifado",
+   "x": 1434,
+   "y": 1634
+  },
+  {
+   "id": "I",
+   "tipo": "bloco",
+   "nome": "Bloco I (Laboratório Técnico)",
+   "x": 1589,
+   "y": 1885,
+   "descricao": "Entrada por escada: não há rota acessível"
+  },
+  {
+   "id": "EST",
+   "tipo": "local",
+   "nome": "Estacionamento Alunos",
+   "x": 419,
+   "y": 2209
+  },
+  {
+   "id": "J",
+   "tipo": "bloco",
+   "nome": "Bloco J (EMI)",
+   "x": 656,
+   "y": 2674
+  },
+  {
+   "id": "K",
+   "tipo": "bloco",
+   "nome": "Bloco K (Eletromecânica)",
+   "x": 811,
+   "y": 2433
+  },
+  {
+   "id": "L",
+   "tipo": "bloco",
+   "nome": "Bloco L (Informática)",
+   "x": 1353,
+   "y": 2311,
+   "descricao": "Laboratório de informática"
+  },
+  {
+   "id": "M",
+   "tipo": "bloco",
+   "nome": "Bloco M (Alimentos)",
+   "x": 653,
+   "y": 3127
+  },
+  {
+   "id": "N",
+   "tipo": "bloco",
+   "nome": "Bloco N (Construção Civil)",
+   "x": 1201,
+   "y": 2902
+  },
+  {
+   "id": "V1",
+   "tipo": "passagem",
+   "nome": "Via principal (Bloco A)",
+   "x": 189,
+   "y": 1444
+  },
+  {
+   "id": "V2",
+   "tipo": "passagem",
+   "nome": "Via principal (Recepção)",
+   "x": 251,
+   "y": 1459
+  },
+  {
+   "id": "V3",
+   "tipo": "passagem",
+   "nome": "Via principal (faixa jardim)",
+   "x": 385,
+   "y": 1490
+  },
+  {
+   "id": "V4",
+   "tipo": "passagem",
+   "nome": "Via principal (Bloco F)",
+   "x": 648,
+   "y": 1549
+  },
+  {
+   "id": "V5",
+   "tipo": "passagem",
+   "nome": "Via principal (faixa auditório)",
+   "x": 728,
+   "y": 1565
+  },
+  {
+   "id": "V6",
+   "tipo": "passagem",
+   "nome": "Via principal (corredor F/G)",
+   "x": 804,
+   "y": 1568
+  },
+  {
+   "id": "V7",
+   "tipo": "passagem",
+   "nome": "Via principal (Bloco D)",
+   "x": 1009,
+   "y": 1581
+  },
+  {
+   "id": "V8",
+   "tipo": "passagem",
+   "nome": "Via principal (Bloco H)",
+   "x": 1295,
+   "y": 1642
+  },
+  {
+   "id": "V9",
+   "tipo": "passagem",
+   "nome": "Via principal (fim)",
+   "x": 1401,
+   "y": 1666
+  },
+  {
+   "id": "BW",
+   "tipo": "passagem",
+   "nome": "Passeio do jardim (oeste)",
+   "x": 333,
+   "y": 1420
+  },
+  {
+   "id": "PJ",
+   "tipo": "passagem",
+   "nome": "Passeio do jardim (leste)",
+   "x": 758,
+   "y": 1168
+  },
+  {
+   "id": "PC",
+   "tipo": "passagem",
+   "nome": "Via principal (cantina)",
+   "x": 495,
+   "y": 1526
+  },
+  {
+   "id": "PI",
+   "tipo": "passagem",
+   "nome": "Pátio do Bloco I (centro)",
+   "x": 1505,
+   "y": 1757
+  },
+  {
+   "id": "W1",
+   "tipo": "passagem",
+   "nome": "Estacionamento (entrada)",
+   "x": 161,
+   "y": 2046
+  },
+  {
+   "id": "E1",
+   "tipo": "passagem",
+   "nome": "Estacionamento (corredor)",
+   "x": 427,
+   "y": 2117
+  },
+  {
+   "id": "E2",
+   "tipo": "passagem",
+   "nome": "Estacionamento (fim)",
+   "x": 779,
+   "y": 2210
+  },
+  {
+   "id": "S1",
+   "tipo": "passagem",
+   "nome": "Rua interna (corredor F/G)",
+   "x": 766,
+   "y": 2092
+  },
+  {
+   "id": "S2",
+   "tipo": "passagem",
+   "nome": "Rua interna (entre K e L)",
+   "x": 1123,
+   "y": 2184
+  },
+  {
+   "id": "S3",
+   "tipo": "passagem",
+   "nome": "Rua interna (Bloco L)",
+   "x": 1355,
+   "y": 2245
+  },
+  {
+   "id": "T1",
+   "tipo": "passagem",
+   "nome": "Via de terra (Bloco K)",
+   "x": 764,
+   "y": 2420
+  },
+  {
+   "id": "T2",
+   "tipo": "passagem",
+   "nome": "Via de terra (sul do K)",
+   "x": 746,
+   "y": 2673
+  },
+  {
+   "id": "T3",
+   "tipo": "passagem",
+   "nome": "Via de terra (Bloco J)",
+   "x": 744,
+   "y": 2700
+  },
+  {
+   "id": "T4",
+   "tipo": "passagem",
+   "nome": "Via de terra (Bloco M)",
+   "x": 713,
+   "y": 3146
+  },
+  {
+   "id": "KL",
+   "tipo": "passagem",
+   "nome": "Corredor K/L (sul)",
+   "x": 1092,
+   "y": 2773
+  },
+  {
+   "id": "LG",
+   "tipo": "passagem",
+   "nome": "Corredor F/G (meio)",
+   "x": 788,
+   "y": 1789
+  }
+ ],
+ "conexoes": [
+  {
+   "de": "V1",
+   "para": "V2",
+   "distancia_m": 5.28
+  },
+  {
+   "de": "V2",
+   "para": "V3",
+   "distancia_m": 11.2
+  },
+  {
+   "de": "V3",
+   "para": "PC",
+   "distancia_m": 9.23
+  },
+  {
+   "de": "PC",
+   "para": "V4",
+   "distancia_m": 12.44
+  },
+  {
+   "de": "V4",
+   "para": "V5",
+   "distancia_m": 6.4
+  },
+  {
+   "de": "V5",
+   "para": "V6",
+   "distancia_m": 6.12
+  },
+  {
+   "de": "V6",
+   "para": "V7",
+   "distancia_m": 16.24
+  },
+  {
+   "de": "V7",
+   "para": "V8",
+   "distancia_m": 22.0
+  },
+  {
+   "de": "V8",
+   "para": "V9",
+   "distancia_m": 8.0
+  },
+  {
+   "de": "A",
+   "para": "V1",
+   "distancia_m": 8.4
+  },
+  {
+   "de": "REC",
+   "para": "V2",
+   "distancia_m": 8.52
+  },
+  {
+   "de": "BIB",
+   "para": "BW",
+   "distancia_m": 28.8
+  },
+  {
+   "de": "BW",
+   "para": "V3",
+   "distancia_m": 6.79
+  },
+  {
+   "de": "V3",
+   "para": "E"
+  },
+  {
+   "de": "V5",
+   "para": "PJ",
+   "distancia_m": 33.6
+  },
+  {
+   "de": "PJ",
+   "para": "AUD",
+   "distancia_m": 8.09
+  },
+  {
+   "de": "PJ",
+   "para": "C",
+   "distancia_m": 15.12
+  },
+  {
+   "de": "PC",
+   "para": "CANT",
+   "distancia_m": 14.8
+  },
+  {
+   "de": "F",
+   "para": "V4",
+   "distancia_m": 2.08
+  },
+  {
+   "de": "D",
+   "para": "V7",
+   "distancia_m": 9.07
+  },
+  {
+   "de": "H",
+   "para": "V8",
+   "distancia_m": 2.0
+  },
+  {
+   "de": "ALMOX",
+   "para": "V9",
+   "distancia_m": 4.0
+  },
+  {
+   "de": "V9",
+   "para": "PI",
+   "distancia_m": 9.54
+  },
+  {
+   "de": "PI",
+   "para": "I",
+   "distancia_m": 10.56,
+   "acessivel": false
+  },
+  {
+   "de": "REC",
+   "para": "W1",
+   "distancia_m": 41.62
+  },
+  {
+   "de": "W1",
+   "para": "E1",
+   "distancia_m": 21.6
+  },
+  {
+   "de": "E1",
+   "para": "E2",
+   "distancia_m": 27.6
+  },
+  {
+   "de": "E1",
+   "para": "EST",
+   "distancia_m": 7.2
+  },
+  {
+   "de": "S1",
+   "para": "E2",
+   "distancia_m": 8.94
+  },
+  {
+   "de": "S1",
+   "para": "S2",
+   "distancia_m": 27.2
+  },
+  {
+   "de": "S2",
+   "para": "S3",
+   "distancia_m": 17.2
+  },
+  {
+   "de": "S3",
+   "para": "L",
+   "distancia_m": 4.96
+  },
+  {
+   "de": "E2",
+   "para": "T1",
+   "distancia_m": 16.0
+  },
+  {
+   "de": "T1",
+   "para": "K",
+   "distancia_m": 3.6
+  },
+  {
+   "de": "T1",
+   "para": "T2",
+   "distancia_m": 18.8
+  },
+  {
+   "de": "T2",
+   "para": "T3",
+   "distancia_m": 2.0
+  },
+  {
+   "de": "T3",
+   "para": "J",
+   "distancia_m": 6.64
+  },
+  {
+   "de": "T3",
+   "para": "T4",
+   "distancia_m": 32.0
+  },
+  {
+   "de": "T4",
+   "para": "M",
+   "distancia_m": 4.4
+  },
+  {
+   "de": "S2",
+   "para": "KL",
+   "distancia_m": 43.6
+  },
+  {
+   "de": "T2",
+   "para": "KL",
+   "distancia_m": 25.6
+  },
+  {
+   "de": "KL",
+   "para": "N",
+   "distancia_m": 10.68
+  },
+  {
+   "de": "V6",
+   "para": "LG",
+   "distancia_m": 18.0
+  },
+  {
+   "de": "LG",
+   "para": "S1",
+   "distancia_m": 24.0
+  },
+  {
+   "de": "G",
+   "para": "LG",
+   "distancia_m": 1.6
+  }
+ ]
+}
