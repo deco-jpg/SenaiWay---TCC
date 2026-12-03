@@ -60,7 +60,7 @@ docs/
 
 ## O que já funciona e o que é com vocês (se virem)
 
-Rode `pytest`: hoje são **77 testes, todos verdes**. Os de `tests/test_mapa_real.py` conferem o `mapa.json` de verdade; rode sempre depois de editar o mapa.
+Rode `pytest`: hoje são **79 testes, todos verdes**. Os de `tests/test_mapa_real.py` conferem o `mapa.json` de verdade; rode sempre depois de editar o mapa.
 
 O servidor valida o `mapa.json` ao subir: se tiver erro, o `uvicorn` não inicia e mostra o motivo no terminal; se algum destino estiver sem caminho até o resto do campus, aparece um `WARNING`.
 

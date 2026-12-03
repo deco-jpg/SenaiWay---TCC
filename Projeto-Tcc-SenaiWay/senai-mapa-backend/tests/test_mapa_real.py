@@ -104,6 +104,15 @@ def test_recepcao_ao_estacionamento_continua_direta(mapa_real):
     assert rota.distancia_m == 70.4  # a penalidade nunca aparece na distância mostrada
 
 
+@pytest.mark.parametrize("a,b", [("CANT", "EST"), ("EST", "CANT")])
+def test_cantina_ao_estacionamento_sai_pela_recepcao_e_desce_pelo_lado_oeste(mapa_real, a, b):
+    """Caminho ideal pedido: pela via principal até a Recepção e desce pelo lado oeste (não dá a volta pelo F/G)."""
+    ids = [p.id for p in montar_rota(Grafo(mapa_real), a, b).pontos]
+    ida = ["CANT", "PC", "V3", "V2", "REC", "W1", "E1", "EST"]
+    assert ids == (ida if a == "CANT" else ida[::-1])
+    assert not {"V4", "V5", "V6", "LG", "S1", "E2"} & set(ids)
+
+
 def test_do_bloco_k_ao_estacionamento_atravessa_o_estacionamento(mapa_real):
     rota = montar_rota(Grafo(mapa_real), "K", "EST")
     assert [p.id for p in rota.pontos] == ["K", "T1", "E2", "E1", "EST"]
