@@ -60,7 +60,7 @@ docs/
 
 ## O que já funciona e o que é com vocês (se virem)
 
-Rode `pytest`: hoje são **65 testes, todos verdes**. Os de `tests/test_mapa_real.py` conferem o `mapa.json` de verdade; rode sempre depois de editar o mapa.
+Rode `pytest`: hoje são **70 testes, todos verdes**. Os de `tests/test_mapa_real.py` conferem o `mapa.json` de verdade; rode sempre depois de editar o mapa.
 
 O servidor valida o `mapa.json` ao subir: se tiver erro, o `uvicorn` não inicia e mostra o motivo no terminal; se algum destino estiver sem caminho até o resto do campus, aparece um `WARNING`.
 
@@ -83,5 +83,5 @@ O servidor valida o `mapa.json` ao subir: se tiver erro, o `uvicorn` não inicia
 - `services/` nunca importa nada de `fastapi`. Quem fala HTTP é só a pasta `api/`.
 - Toda mudança no `mapa.json` exige reiniciar o servidor (ele é lido uma vez).
 - A ortofoto original **não vai para o Git** (mais de 100 MB). Versionar só a reduzida, em WebP (`ortofoto_reduzida.webp`, 1782x3586, ~1,5 MB). Na foto, tudo que **não faz parte do campus** está borrado de propósito (privacidade dos vizinhos).
-- `app/data/mapa_virtualizado.svg` é o mesmo campus em vetor, usado pela opção "Mapa" do front. Precisa ter o **mesmo tamanho da ortofoto** (viewBox `0 0 1782 3586`) e três caminhos: `id="verde"` (áreas verdes), `id="predios"` (prédios) e `id="fora"` (o contorno da área de fora do campus, que o front esmaece por cima, como o borrão da foto); um teste confere isso. Se refizerem a ortofoto com outro tamanho ou outro recorte do campus, refaçam o SVG (inclusive o `fora`) junto.
+- `app/data/mapa_virtualizado.svg` é o mesmo campus em vetor, usado pela opção "Mapa" do front. Precisa ter o **mesmo tamanho da ortofoto** (viewBox `0 0 1782 3586`) e três caminhos: `id="verde"` (áreas verdes), `id="predios"` (prédios) e `id="fora"` (o contorno da área de fora do campus, que o front esmaece por cima, como o borrão da foto); um teste confere isso. O desenho já foi **regularizado** (cantos retos, paredes alinhadas, sem tremidos) por `scripts/regularizar_mapa_vetorial.py`, a partir do original guardado em `scripts/mapa_virtualizado_original.svg`: rodem `python scripts/regularizar_mapa_vetorial.py` (força `media` por padrão; também há `--forca suave` e `--forca forte`) sempre a partir do original, nunca sobre o SVG já regularizado. Se refizerem a ortofoto com outro tamanho ou outro recorte do campus, refaçam o SVG (inclusive o `fora`) junto.
 - IDs em maiúsculas; passagens nomeadas como `Trecho (detalhe)` (ver `docs/mapeamento.md`).
