@@ -104,7 +104,7 @@ Exemplo de `GET /obstaculos` (`tipo` vem sempre; avisos antigos, sem tipo, apare
 
 Regra de remoção: "ainda existe" zera a contagem; "não existe mais" soma 1; com **2 respostas "não existe mais" seguidas** o obstáculo sai do mapa (fica no arquivo como histórico, inativo).
 
-Os dados ficam em `dados/obstaculos.json` (criado sozinho; muda com `OBSTACULOS_PATH` no `.env`). Em hospedagem de disco somente-leitura (ex.: Vercel) eles ficam só em memória ou em `/tmp` e **se perdem quando o servidor reinicia**: para uso real, troque `RepositorioObstaculos` por um banco de dados.
+Os dados ficam em `dados/obstaculos.json` (criado sozinho; muda com `OBSTACULOS_PATH` no `.env`). Em hospedagem de disco somente-leitura (ex.: Vercel) eles ficam só em memória ou em `/tmp` e **se perdem quando o servidor reinicia**: para uso real, troque `RepositorioObstaculos` por um banco de dados. Atenuação no front-end: quem reporta guarda uma cópia do aviso no próprio navegador (24 h), então ele não some para essa pessoa ao recarregar a página; para os demais usuários valem os avisos que o servidor mantiver.
 
 ### `GET /qrcodes/{id}.png`
 Imagem PNG do QR do destino. Aponta para `FRONTEND_URL/?origem={id}`.

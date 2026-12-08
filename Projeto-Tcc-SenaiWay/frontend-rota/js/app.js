@@ -14,7 +14,10 @@ import {
   reportarObstaculo, responderObstaculo, urlImagem,
 } from "./api.js";
 import { Mapa } from "./mapa.js";
-import { haQuanto, obstaculoNoTrecho, obstaculosDaRota } from "./obstaculos.js";
+import {
+  guardarLocal, haQuanto, lerLocais, mesclarAvisos, obstaculoNoTrecho, obstaculosDaRota,
+  responderLocal, sincronizarLocal,
+} from "./obstaculos.js";
 import { TIPOS, iconeSvg, rotuloObstaculo } from "./tipos.js";
 import { iniciarCamadas } from "./camadas.js";
 import { iniciarTema } from "./tema.js";
@@ -491,7 +494,8 @@ function toast(mensagem) {
 /** Busca os obstáculos ativos e redesenha os marcadores. Nunca falha: erro = mantém o que já tinha. */
 async function atualizarObstaculos() {
   try {
-    estado.obstaculos = await buscarObstaculos();
+    // o servidor manda; a cópia guardada neste aparelho só entra se o servidor não conhece o aviso
+    estado.obstaculos = mesclarAvisos(await buscarObstaculos(), lerLocais());
   } catch {
     return;
   }
@@ -553,6 +557,19 @@ function proximaPergunta() {
   if (dlg.open) dlg.close();
 }
 
+/** Responde no servidor; se ele já esqueceu o aviso (404) mas há cópia neste aparelho, vale a cópia. */
+async function responderAviso(id, aindaExiste) {
+  try {
+    const r = await responderObstaculo(id, aindaExiste);
+    sincronizarLocal(id, r);
+    return r;
+  } catch (e) {
+    const local = e.status === 404 ? responderLocal(id, aindaExiste) : null;
+    if (!local) throw e;
+    return local;
+  }
+}
+
 async function responderPergunta(aindaExiste) {
   const o = perguntaAtual;
   if (!o) return;
@@ -560,7 +577,7 @@ async function responderPergunta(aindaExiste) {
   const botoes = [$("btn-obs-sim"), $("btn-obs-nao"), $("btn-obs-pular")];
   botoes.forEach((b) => { b.disabled = true; });
   try {
-    const r = await responderObstaculo(o.id, aindaExiste);
+    const r = await responderAviso(o.id, aindaExiste);
     toast(aindaExiste ? "Obrigado! Registramos que o obstáculo continua."
       : r.removido ? "Obrigado! O obstáculo saiu do mapa."
         : "Obrigado! Se mais alguém confirmar que ele sumiu, sai do mapa.");
@@ -642,6 +659,7 @@ async function enviarObstaculo() {
   botao.disabled = true;
   try {
     const criado = await reportarObstaculo(de, para, tipo, descricao);
+    guardarLocal(criado); // cópia neste aparelho: o aviso não some ao recarregar se o servidor o esquecer
     estado.respondidos.add(criado.id); // quem avisou não precisa responder à própria pergunta
     $("dlg-obstaculo").close();
     toast("Obrigado! O aviso foi registrado e aparece no mapa.");
