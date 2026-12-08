@@ -33,6 +33,28 @@ function el(tag, attrs = {}, pai = null) {
   return e;
 }
 
+/**
+ * `d` de um caminho de linhas retas com só a fração `frac` (0 a 1) do comprimento total,
+ * contada do primeiro ponto. Usada na animação "desenhando" da rota.
+ */
+export function caminhoParcial(pontos, frac) {
+  const trechos = pontos.slice(1).map((p, i) => Math.hypot(p.x - pontos[i].x, p.y - pontos[i].y));
+  let restante = trechos.reduce((s, n) => s + n, 0) * Math.max(0, Math.min(1, frac));
+  let d = `M${pontos[0].x} ${pontos[0].y}`;
+  for (let i = 0; i < trechos.length; i++) {
+    const a = pontos[i], b = pontos[i + 1];
+    if (restante >= trechos[i]) {
+      d += ` L${b.x} ${b.y}`;
+      restante -= trechos[i];
+    } else {
+      const k = trechos[i] ? restante / trechos[i] : 0;
+      d += ` L${a.x + (b.x - a.x) * k} ${a.y + (b.y - a.y) * k}`;
+      break;
+    }
+  }
+  return d;
+}
+
 export class Mapa {
   /**
    * @param {SVGSVGElement} svg
@@ -406,8 +428,8 @@ export class Mapa {
     // vector-effect: espessura fixa na tela, independente do zoom
     const comum = { d, fill: "none", "vector-effect": "non-scaling-stroke",
                     "stroke-linecap": "round", "stroke-linejoin": "round" };
-    el("path", { ...comum, class: "rota-borda" }, this.camadaRota);
-    const linha = el("path", { ...comum, class: "rota-linha", pathLength: 1 }, this.camadaRota);
+    const borda = el("path", { ...comum, class: "rota-borda" }, this.camadaRota);
+    const linha = el("path", { ...comum, class: "rota-linha" }, this.camadaRota);
 
     // Faixa de toque: um traço invisível e bem mais largo que a linha, um por trecho.
     // Tocar nele abre o "reportar problema" daquele trecho (aoTocarTrecho).
@@ -418,20 +440,26 @@ export class Mapa {
         this.camadaRota);
     });
 
-    // Animação "desenhando": dasharray = tamanho total, offset vai de 1 a 0
-    linha.style.strokeDasharray = "1";
-    linha.style.strokeDashoffset = "1";
-    linha.getBoundingClientRect(); // força o navegador a aplicar o estado inicial
-    linha.style.transition = "stroke-dashoffset 1.4s ease-in-out";
-    linha.style.strokeDashoffset = "0";
-    // Ao terminar, volta a um traço contínuo. Com non-scaling-stroke o navegador não normaliza o
-    // pathLength do tracejado, e dependendo do zoom/tamanho da tela só um pedaço da rota ficava azul.
-    const tracoInteiro = () => {
-      linha.style.transition = "none";
-      linha.style.strokeDasharray = "none";
-    };
-    linha.addEventListener("transitionend", tracoInteiro, { once: true });
-    setTimeout(tracoInteiro, 1700); // garantia, caso o navegador não dispare transitionend
+    // Animação "desenhando": a cada quadro o traço recebe só o pedaço do caminho já percorrido.
+    // (Não usa stroke-dasharray: com non-scaling-stroke ele é medido em pixels de tela e a rota
+    // aparecia como um tracejado com buracos enquanto se formava.)
+    const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduzir) {
+      borda.setAttribute("d", d);
+      linha.setAttribute("d", d);
+    } else {
+      const DURACAO = 1400; // ms
+      const inicio = performance.now();
+      const quadro = (agora) => {
+        const x = Math.min(1, (agora - inicio) / DURACAO);
+        const suave = x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2; // ease-in-out
+        const parcial = caminhoParcial(pontos, suave);
+        borda.setAttribute("d", parcial);
+        linha.setAttribute("d", parcial);
+        this.animacaoTraco = x < 1 ? requestAnimationFrame(quadro) : null;
+      };
+      quadro(inicio);
+    }
 
     // Pino de destino (último ponto)
     const fim = pontos[pontos.length - 1];
@@ -523,6 +551,7 @@ export class Mapa {
 
   limparRota() {
     cancelAnimationFrame(this.animacao);
+    cancelAnimationFrame(this.animacaoTraco);
     this.camadaRota.innerHTML = "";
     this.rotaPontos = null;
     this.trechoDestaque = null;
