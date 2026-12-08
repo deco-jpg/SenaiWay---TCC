@@ -12,6 +12,10 @@ Os dados ficam num arquivo JSON (OBSTACULOS_PATH). Se o arquivo não puder ser
 gravado (ex.: hospedagem com disco somente-leitura), o serviço continua
 funcionando só em memória, e os avisos se perdem quando o servidor reinicia.
 
+Em hospedagem serverless (Vercel) o arquivo não serve: cada requisição pode cair numa
+instância diferente. Nesse caso configure um armazenamento externo (`remoto`, ver
+armazenamento_remoto.py): os avisos passam a ser lidos e gravados lá a cada operação.
+
 Este módulo é Python puro (sem FastAPI/pydantic) para ser fácil de testar.
 """
 from __future__ import annotations
@@ -26,6 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from app.services.armazenamento_remoto import ErroArmazenamento
 from app.services.erros import ObstaculoNaoEncontrado, TrechoInexistente
 
 if TYPE_CHECKING:
@@ -62,15 +67,30 @@ class Obstaculo:
 
 
 class RepositorioObstaculos:
-    def __init__(self, caminho: Path | str | None = None):
+    def __init__(self, caminho: Path | str | None = None, remoto=None):
         self._caminho = Path(caminho) if caminho else None
+        self._remoto = remoto  # objeto com ler() -> str | None e gravar(texto); sobrepõe o arquivo
         self._lock = threading.RLock()
         self._itens: dict[str, Obstaculo] = {}
         self._carregar()
 
+    def _sincronizar(self) -> None:
+        """Com armazenamento externo, outra instância pode ter mudado os dados: relê antes de agir."""
+        if self._remoto is not None:
+            self._carregar()
+
     # ------------------------------------------------------------ arquivo
 
     def _carregar(self) -> None:
+        if self._remoto is not None:
+            try:
+                texto = self._remoto.ler()
+                bruto = json.loads(texto) if texto else []
+                self._itens = {d["id"]: Obstaculo(**d) for d in bruto}
+            except (ErroArmazenamento, ValueError, TypeError, KeyError) as erro:
+                # não apaga o que já está em memória: melhor mostrar o último estado conhecido
+                logger.warning("obstáculos: não consegui ler do armazenamento externo (%s)", erro)
+            return
         if not self._caminho or not self._caminho.exists():
             return
         try:
@@ -81,6 +101,12 @@ class RepositorioObstaculos:
             self._itens = {}
 
     def _salvar(self) -> None:
+        if self._remoto is not None:
+            try:
+                self._remoto.gravar(json.dumps([asdict(o) for o in self._itens.values()], ensure_ascii=False))
+            except ErroArmazenamento as erro:
+                logger.warning("obstáculos: não consegui gravar no armazenamento externo (%s)", erro)
+            return
         if not self._caminho:
             return
         try:
@@ -96,6 +122,7 @@ class RepositorioObstaculos:
 
     def ativos(self) -> list[Obstaculo]:
         with self._lock:
+            self._sincronizar()
             ativos = [replace(o) for o in self._itens.values() if o.ativo]
         return sorted(ativos, key=lambda o: o.criado_em)
 
@@ -116,6 +143,7 @@ class RepositorioObstaculos:
         descricao = " ".join(descricao.split())
 
         with self._lock:
+            self._sincronizar()
             trecho = frozenset((a.id, b.id))
             existente = next((o for o in self._itens.values() if o.ativo and o.trecho == trecho), None)
             if existente:
@@ -141,6 +169,7 @@ class RepositorioObstaculos:
     def responder(self, obstaculo_id: str, ainda_existe: bool) -> tuple[Obstaculo, bool]:
         """Registra a resposta de alguém. Devolve (obstáculo, removido)."""
         with self._lock:
+            self._sincronizar()
             o = self._itens.get(obstaculo_id)
             if o is None or not o.ativo:
                 raise ObstaculoNaoEncontrado(obstaculo_id)

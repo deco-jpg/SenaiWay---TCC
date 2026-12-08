@@ -3,6 +3,7 @@ from functools import lru_cache
 
 from app.config import get_settings
 from app.services.grafo import Grafo, carregar_mapa
+from app.services.armazenamento_remoto import UpstashRedis
 from app.services.obstaculos import RepositorioObstaculos
 
 
@@ -15,4 +16,6 @@ def get_grafo() -> Grafo:
 @lru_cache
 def get_obstaculos() -> RepositorioObstaculos:
     """Repositório dos obstáculos reportados (um só para o servidor inteiro)."""
-    return RepositorioObstaculos(get_settings().obstaculos_path)
+    cfg = get_settings()
+    remoto = UpstashRedis(cfg.upstash_url, cfg.upstash_token) if cfg.upstash_url and cfg.upstash_token else None
+    return RepositorioObstaculos(cfg.obstaculos_path, remoto=remoto)

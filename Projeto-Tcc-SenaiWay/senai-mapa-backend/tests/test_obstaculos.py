@@ -163,3 +163,93 @@ def test_arquivo_antigo_sem_tipo_ainda_carrega(tmp_path):
     }]), encoding="utf-8")
     [o] = RepositorioObstaculos(caminho).ativos()
     assert o.tipo == "outro"
+
+
+# --------------------------------------------------- armazenamento externo (Vercel)
+
+class _RemotoFalso:
+    """Faz o papel do Redis: um texto compartilhado por todas as 'instâncias' do servidor."""
+
+    def __init__(self):
+        self.texto = None
+        self.falhar = False
+
+    def ler(self):
+        from app.services.armazenamento_remoto import ErroArmazenamento
+        if self.falhar:
+            raise ErroArmazenamento("fora do ar")
+        return self.texto
+
+    def gravar(self, texto):
+        from app.services.armazenamento_remoto import ErroArmazenamento
+        if self.falhar:
+            raise ErroArmazenamento("fora do ar")
+        self.texto = texto
+
+
+def test_duas_instancias_enxergam_os_mesmos_avisos(grafo):
+    """O bug da demonstração: o aviso criado numa instância some ao recarregar em outra."""
+    from app.services.obstaculos import RepositorioObstaculos
+    remoto = _RemotoFalso()
+    instancia_1, instancia_2 = RepositorioObstaculos(remoto=remoto), RepositorioObstaculos(remoto=remoto)
+
+    o, novo = instancia_1.criar(grafo, "A", "X", "Poça no corredor")
+    assert novo
+    assert [x.id for x in instancia_2.ativos()] == [o.id]          # a outra instância vê
+    instancia_2.responder(o.id, False)
+    assert instancia_1.responder(o.id, False)[1] is True            # 2 negativas (uma de cada) removem
+    assert instancia_2.ativos() == []
+
+
+def test_armazenamento_externo_fora_do_ar_nao_derruba_a_api(grafo):
+    from app.services.obstaculos import RepositorioObstaculos
+    remoto = _RemotoFalso()
+    repo = RepositorioObstaculos(remoto=remoto)
+    repo.criar(grafo, "A", "X", "Obra")
+    remoto.falhar = True
+    assert len(repo.ativos()) == 1                                  # mostra o último estado conhecido
+    repo.criar(grafo, "A", "C", "Poça")                             # não lança erro
+
+
+def test_upstash_fala_o_protocolo_rest(grafo):
+    """Sobe um servidor HTTP de mentira que imita a API REST do Upstash e usa a classe de verdade."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    from app.services.armazenamento_remoto import UpstashRedis
+    from app.services.obstaculos import RepositorioObstaculos
+
+    dados, recebidos = {}, []
+
+    class Falso(BaseHTTPRequestHandler):
+        def do_POST(self):
+            cmd = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            recebidos.append((self.headers["Authorization"], cmd[0]))
+            if cmd[0] == "SET":
+                dados[cmd[1]] = cmd[2]
+                resp = {"result": "OK"}
+            else:
+                resp = {"result": dados.get(cmd[1])}
+            corpo = json.dumps(resp).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+
+        def log_message(self, *a):
+            pass
+
+    servidor = HTTPServer(("127.0.0.1", 0), Falso)
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    try:
+        url = f"http://127.0.0.1:{servidor.server_port}"
+        a = RepositorioObstaculos(remoto=UpstashRedis(url, "segredo"))
+        b = RepositorioObstaculos(remoto=UpstashRedis(url, "segredo"))
+        o, _ = a.criar(grafo, "A", "X", "Obra no corredor")
+        assert [x.descricao for x in b.ativos()] == ["Obra no corredor"]
+        assert {auth for auth, _ in recebidos} == {"Bearer segredo"}
+        assert {"GET", "SET"} <= {c for _, c in recebidos}
+        assert o.id in dados["senaiway:obstaculos"]
+    finally:
+        servidor.shutdown()

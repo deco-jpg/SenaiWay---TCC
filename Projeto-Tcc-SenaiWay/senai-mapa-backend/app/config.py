@@ -3,7 +3,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     mapa_path: Path = Path(__file__).parent / "data" / "mapa.json"
     # Obstáculos reportados pelos usuários (arquivo JSON criado sozinho; veja services/obstaculos.py)
     obstaculos_path: Path = Field(default_factory=_caminho_obstaculos)
+    # Armazenamento externo dos avisos (Upstash Redis). Necessário na Vercel: sem ele os avisos ficam
+    # em /tmp e somem. A integração "Upstash Redis" do Vercel já cria estas variáveis sozinha.
+    upstash_url: str = Field(default="", validation_alias=AliasChoices(
+        "UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"))
+    upstash_token: str = Field(default="", validation_alias=AliasChoices(
+        "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"))
     # Front-end de referência servido em "/". Se a pasta não existir, a API sobe sem ele.
     frontend_dir: Path = Path(__file__).resolve().parents[2] / "frontend-rota"
 
